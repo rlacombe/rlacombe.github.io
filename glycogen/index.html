@@ -4,7 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GlycoGen: Glycan Structure Prediction with Crystallizing Flows | NeurIPS 2026</title>
-  <meta name="description" content="GlycoGen pairs a 50M-parameter Discrete Flow Matching model with Crystallizing Flows to predict glycan structures from tandem mass spectra at 92.67% accuracy and up to 21,883 spectra/sec." />
+  <meta name="description" content="GlycoGen pairs a 50M-parameter Discrete Flow Matching model with Crystallizing Flows to predict glycan structures from tandem mass spectra at 92.67% accuracy and a 14x-61x speedup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://romainlacombe.com/glycogen/" />
+  <meta property="og:title" content="GlycoGen: Glycan Structure Prediction with Crystallizing Flows (NeurIPS 2026)" />
+  <meta property="og:description" content="50M Discrete Flow Matching + Crystallizing Flows reaches 92.67% top-1 accuracy (+11.7 pp over SOTA) with a 14x-61x speedup and 116 Hz real-time online MS/MS inference." />
+  <meta property="og:image" content="https://romainlacombe.com/glycogen/assets/glycogen_hero_race_poster.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GlycoGen: Glycan Structure Prediction with Crystallizing Flows (NeurIPS 2026)" />
+  <meta name="twitter:description" content="92.67% top-1 accuracy (+11.7 pp) and a 14x-61x speedup (116 Hz online) for 3D glycan prediction from tandem mass spectra." />
+  <meta name="twitter:image" content="https://romainlacombe.com/glycogen/assets/glycogen_hero_race_poster.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -151,8 +162,24 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 16px;
-      margin-top: 12px;
+      margin-top: 20px;
       text-align: left;
+    }
+
+    .hero-video-card {
+      margin: 0 auto 26px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid #1e293b;
+      background: #050811;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.10);
+    }
+
+    .hero-video-card video {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-bottom: -2.8%;
     }
 
     .metric-card {
@@ -449,6 +476,389 @@
       font-size: 0.86rem;
       border-top: 1px solid var(--border);
     }
+
+    /* ================= INTERACTIVE 3D-SNFG & CRYSTALLIZING FLOWS DEMO ================= */
+    .demo-shell {
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+      border: 1.5px solid #c6dafc;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-top: 16px;
+    }
+
+    .demo-preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .demo-preset-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .demo-preset-pill span {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .demo-preset-pill small {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .demo-preset-pill:hover {
+      border-color: var(--blue);
+      background: #f4f8ff;
+    }
+
+    .demo-preset-pill.active {
+      border-color: var(--blue);
+      background: var(--blue-light);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    .demo-preset-pill.active span {
+      color: var(--blue-dark);
+    }
+
+    .demo-custom-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .demo-custom-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.79rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .demo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 16px;
+    }
+
+    .demo-toolbar-left, .demo-toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #e8eaed;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--blue-dark);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .demo-top-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .demo-top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .demo-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .demo-panel-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .demo-panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .demo-panel-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .race-lane {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .race-lane.cf-lane {
+      background: #f4f8ff;
+      border-color: #aecbfa;
+    }
+
+    .race-lane-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .race-lane-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .race-status-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .race-status-badge.active-blue { background: #e8f0fe; color: #174ea6; }
+    .race-status-badge.done-blue   { background: #137333; color: #ffffff; }
+    .race-status-badge.active-amber { background: #fef7e0; color: #b06000; }
+    .race-status-badge.done-amber   { background: #e8eaed; color: #3c4043; }
+
+    .token-dots-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .tok-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.4px solid #dadce0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, background 0.16s ease;
+      user-select: none;
+    }
+
+    .tok-dot .dot-lbl {
+      font-size: 6.5px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.03em;
+    }
+
+    .token-bars-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tok-pill-bar {
+      padding: 3px 5px;
+      border-radius: 6px;
+      border: 1px solid #dadce0;
+      background: #ffffff;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .tok-pill-bar .tp-txt {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .tok-pill-bar .tp-meter {
+      height: 3.5px;
+      background: #e8eaed;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .tok-pill-bar .tp-fill {
+      height: 100%;
+      width: 0%;
+    }
+
+    .demo-3d-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .demo-3d-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viewer-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer-card.cf-viewer {
+      border-color: #93bbf8;
+    }
+
+    .viewer-hdr {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .viewer-card.cf-viewer .viewer-hdr {
+      background: #eef4ff;
+      color: var(--blue-dark);
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      cursor: grab;
+    }
+
+    .canvas-stage:active {
+      cursor: grabbing;
+    }
+
+    .canvas-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.86);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .snfg-legend-bar {
+      margin-top: 14px;
+      padding: 9px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .snfg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .snfg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .g-ico {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1.3px solid #111418;
+    }
+    .g-ico.cube-blue { background: #1967d2; border-radius: 2px; }
+    .g-ico.cube-gold { background: #f5b400; border-radius: 2px; }
+    .g-ico.sph-green { background: #188038; border-radius: 50%; }
+    .g-ico.sph-gold  { background: #f9ab00; border-radius: 50%; }
+    .g-ico.cone-red  { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 12px solid #d93025; border-top: none; }
+    .g-ico.dia-purp  { background: #9334e6; transform: rotate(45deg) scale(0.82); }
   </style>
 </head>
 <body>
@@ -467,6 +877,13 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Read Paper (PDF)
         </a>
+        <a href="#interactive-demo" class="btn" style="background:var(--blue-light);color:var(--blue-dark);border-color:#aecbfa;">
+          <span>&#9654;</span> Interactive 3D-SNFG Demo
+        </a>
+        <a href="https://arxiv.org/abs/2611.40991" class="btn" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          arXiv (2611.40991)
+        </a>
         <a href="https://github.com/rlacombe/GlycoGen" class="btn" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
           Code (GitHub)
@@ -477,6 +894,19 @@
         <a href="#bibtex" class="btn">
           BibTeX Citation
         </a>
+      </div>
+
+      <div class="hero-video-card">
+        <video
+          src="assets/glycogen_hero_race.mp4"
+          poster="assets/glycogen_hero_race_poster.png"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="auto"
+          aria-label="GlycoGen Crystallizing Flows decoding 5 3D-SNFG glycans while Autoregressive decodes 1"
+        ></video>
       </div>
 
       <div class="metrics-grid">
@@ -497,7 +927,7 @@
         </div>
         <div class="metric-card">
           <div class="value" style="color: var(--text);">8.6 ms</div>
-          <div class="label">Unbatched Streaming Latency</div>
+          <div class="label">Online Inference Latency (116 Hz)</div>
           <div class="sub">Meets 100 Hz live LC-MS/MS acquisition cadence</div>
         </div>
       </div>
@@ -505,6 +935,147 @@
   </header>
 
   <main class="container">
+    <!-- Interactive 3D-SNFG & Crystallizing Flows Explorer -->
+    <section id="interactive-demo">
+      <h2 class="section-title">Interactive 3D-SNFG Explorer: Crystallizing Flows vs. Autoregressive Decoding</h2>
+      <p class="lead">
+        Select a tandem MS glycan below (or enter any IUPAC-condensed glycan string) to watch <strong>GlycoGen + Crystallizing Flows</strong> resolve all sequence positions simultaneously on the probability simplex and exit early in <strong>~5 passes</strong>, while sequential <strong>Autoregressive</strong> decoding steps through one token per pass. Monosaccharides render in interactive <strong>3D-SNFG</strong> geometry (cubes, spheres, cones, octahedra, and 3D stars).
+      </p>
+
+      <div class="demo-shell" id="glycogen-live-app">
+        <div class="demo-preset-bar" id="demo-preset-tabs"></div>
+
+        <div class="demo-custom-row">
+          <input type="text" id="demo-custom-iupac" class="demo-custom-input" aria-label="Custom IUPAC glycan string" placeholder="Enter any IUPAC-condensed glycan, e.g. Neu5Ac(a2-3)Gal(b1-4)[Fuc(a1-3)]GlcNAc(b1-3)GalNAc" />
+          <button type="button" class="sim-btn" id="demo-apply-iupac">Decode Custom IUPAC</button>
+        </div>
+
+        <div class="demo-toolbar">
+          <div class="demo-toolbar-left">
+            <button type="button" class="sim-btn" id="demo-btn-play" style="background:var(--blue);color:#fff;border-color:var(--blue);">&#10074;&#10074; Pause</button>
+            <button type="button" class="sim-btn" id="demo-btn-replay">&#8634; Replay</button>
+            <span id="demo-pass-counter" style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:600;color:var(--text);min-width:148px;">Forward Pass 0 / 49</span>
+            <input type="range" id="demo-pass-scrubber" min="0" max="49" value="0" step="0.1" style="width:130px;accent-color:var(--blue);" aria-label="Forward pass scrubber" />
+            <select id="demo-speed-select" class="sim-btn" style="padding:6px 10px;" aria-label="Playback speed">
+              <option value="0.5">0.5&times; Slow-Mo</option>
+              <option value="1" selected>1&times; Speed</option>
+              <option value="1.8">1.8&times; Fast</option>
+            </select>
+          </div>
+
+          <div class="demo-toolbar-right">
+            <div class="seg-group" role="group" aria-label="Token visualization mode">
+              <button type="button" class="seg-btn active" id="demo-mode-dots">&#9679; Token Dots</button>
+              <button type="button" class="seg-btn" id="demo-mode-bars">&#9610; Simplex Bars</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="Structure visualization mode">
+              <button type="button" class="seg-btn active" id="demo-view-3drace">3D Race (CF vs. AR)</button>
+              <button type="button" class="seg-btn" id="demo-view-3dsingle">Single 3D-SNFG</button>
+              <button type="button" class="seg-btn" id="demo-view-2d">2D-SNFG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-top-grid">
+          <!-- Left: Input CID MS/MS Fragmentation Spectrum -->
+          <div class="demo-panel">
+            <div class="demo-panel-hdr">
+              <span class="demo-panel-title">1. Input CID MS/MS Spectrum</span>
+              <span class="demo-panel-sub" id="demo-spectrum-sub"></span>
+            </div>
+            <svg id="demo-spectrum-svg" style="width:100%;height:auto;display:block;"></svg>
+            <div class="demo-panel-sub" id="demo-spectrum-tip" style="font-family:'JetBrains Mono',monospace;font-size:0.73rem;"></div>
+          </div>
+
+          <!-- Right: Head-to-Head Token Crystallization Race -->
+          <div class="demo-panel">
+            <div class="demo-panel-hdr">
+              <span class="demo-panel-title">2. Parallel Simplex Crystallization vs. Sequential Decoding</span>
+              <span class="demo-panel-sub">Atomic IUPAC tokens</span>
+            </div>
+
+            <div class="race-lane cf-lane">
+              <div class="race-lane-top">
+                <span class="race-lane-name" style="color:var(--blue-dark);">GlycoGen + Crystallizing Flows (Ours)</span>
+                <span class="race-status-badge active-blue" id="demo-cf-badge"></span>
+              </div>
+              <div class="token-dots-wrap" id="demo-cf-track"></div>
+            </div>
+
+            <div class="race-lane">
+              <div class="race-lane-top">
+                <span class="race-lane-name" style="color:#5f6368;">Autoregressive Baseline (Left-to-Right)</span>
+                <span class="race-status-badge active-amber" id="demo-ar-badge"></span>
+              </div>
+              <div class="token-dots-wrap" id="demo-ar-track"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Live Dual 3D-SNFG Molecular Viewers -->
+        <div class="demo-3d-grid" id="demo-3d-grid">
+          <div class="viewer-card cf-viewer" id="demo-3d-cf-wrap">
+            <div class="viewer-hdr">
+              <span>3D-SNFG Assembly &middot; GlycoGen + Crystallizing Flows</span>
+              <span style="font-size:0.76rem;font-weight:600;color:var(--green);">5 Passes &middot; 14&times;&ndash;61&times; Faster</span>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="demo-canvas-cf"></canvas>
+              <div class="canvas-hint">Drag to rotate 3D &middot; Scroll to zoom</div>
+            </div>
+          </div>
+
+          <div class="viewer-card" id="demo-3d-ar-wrap">
+            <div class="viewer-hdr">
+              <span style="color:#3c4043;">3D-SNFG Assembly &middot; Autoregressive Decoding</span>
+              <span style="font-size:0.76rem;font-weight:600;color:var(--amber);">1 Token / Pass &middot; Sequential</span>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="demo-canvas-ar"></canvas>
+              <div class="canvas-hint">Drag to rotate 3D &middot; Scroll to zoom</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional 2D-SNFG Comparison View -->
+        <div class="demo-3d-grid" id="demo-2d-wrap" style="display:none;">
+          <div class="viewer-card cf-viewer">
+            <div class="viewer-hdr">
+              <span>2D-SNFG Tree &middot; GlycoGen + Crystallizing Flows</span>
+              <span style="font-size:0.76rem;font-weight:600;color:var(--green);">All Branches Parallel</span>
+            </div>
+            <div style="padding:10px;background:#f8fbff;">
+              <svg id="demo-2d-cf-svg" style="width:100%;height:290px;display:block;"></svg>
+            </div>
+          </div>
+          <div class="viewer-card">
+            <div class="viewer-hdr">
+              <span>2D-SNFG Tree &middot; Autoregressive Decoding</span>
+              <span style="font-size:0.76rem;font-weight:600;color:var(--amber);">Sequential Traversal</span>
+            </div>
+            <div style="padding:10px;background:#fafbfc;">
+              <svg id="demo-2d-ar-svg" style="width:100%;height:290px;display:block;"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="snfg-legend-bar">
+          <div class="snfg-chips">
+            <span style="color:var(--text-secondary);font-weight:700;">3D-SNFG Shapes:</span>
+            <span class="snfg-chip"><i class="g-ico cube-blue"></i> GlcNAc (Cube)</span>
+            <span class="snfg-chip"><i class="g-ico cube-gold"></i> GalNAc (Cube)</span>
+            <span class="snfg-chip"><i class="g-ico sph-green"></i> Man (Sphere)</span>
+            <span class="snfg-chip"><i class="g-ico sph-gold"></i> Gal (Sphere)</span>
+            <span class="snfg-chip"><i class="g-ico cone-red"></i> Fuc (Cone)</span>
+            <span class="snfg-chip"><i class="g-ico dia-purp"></i> Neu5Ac (Octahedron)</span>
+            <span class="snfg-chip"><span style="color:#f47920;font-size:0.95rem;">&#9733;</span> Xyl (3D Star)</span>
+          </div>
+          <div style="font-size:0.74rem;">
+            Follows official 3D-SNFG (<a href="https://doi.org/10.1093/glycob/cww076" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;">Thieker et al., <em>Glycobiology</em> 2016</a>)
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- Abstract -->
     <section id="abstract">
       <h2 class="section-title">Abstract</h2>
@@ -713,7 +1284,8 @@
   title     = {GlycoGen: Glycan Structure Prediction with Crystallizing Flows},
   author    = {Lacombe, Romain},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2026}
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2611.40991}
 }</pre>
       </div>
     </section>
@@ -835,5 +1407,7 @@
 
     renderStep(0);
   </script>
+  <script src="assets/three.min.js"></script>
+  <script src="assets/glycogen_demo.js"></script>
 </body>
 </html>
